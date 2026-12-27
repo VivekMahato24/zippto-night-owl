@@ -1,0 +1,165 @@
+[
+  {
+    "question": "1. Clean delivered orders (all weeks)",
+    "answer": [
+      {
+        "delivered_orders": 316981
+      }
+    ],
+    "query": "SELECT COUNT(*) AS delivered_orders FROM orders;"
+  },
+  {
+    "question": "2. Ranked net GMV by city since launch",
+    "answer": [
+      {
+        "city": "Bengaluru",
+        "net_gmv": 32123771.74,
+        "rank": 1
+      },
+      {
+        "city": "Mumbai",
+        "net_gmv": 29164027.49,
+        "rank": 2
+      },
+      {
+        "city": "Gurugram",
+        "net_gmv": 17017372.66,
+        "rank": 3
+      },
+      {
+        "city": "Hyderabad",
+        "net_gmv": 16815852.52,
+        "rank": 4
+      }
+    ],
+    "query": "SELECT city, ROUND(SUM(net_gmv),2) AS net_gmv, RANK() OVER(ORDER BY SUM(net_gmv) DESC) AS rank FROM orders WHERE post_launch=1 GROUP BY city ORDER BY rank;"
+  },
+  {
+    "question": "3. Night share (%)",
+    "answer": [
+      {
+        "night_share_pct": 16.8904
+      }
+    ],
+    "query": "SELECT ROUND(100.0*SUM(CASE WHEN band='Night' THEN 1 ELSE 0 END)/COUNT(*),4) AS night_share_pct FROM orders WHERE post_launch=1;"
+  },
+  {
+    "question": "4. AOV by band",
+    "answer": [
+      {
+        "band": "Day",
+        "aov": 575.3
+      },
+      {
+        "band": "Night",
+        "aov": 475.08
+      }
+    ],
+    "query": "SELECT band, ROUND(AVG(gmv),2) AS aov FROM orders WHERE post_launch=1 GROUP BY band;"
+  },
+  {
+    "question": "5. On-time percent",
+    "answer": [
+      {
+        "band": "Day",
+        "on_time_pct": 66.584
+      },
+      {
+        "band": "Night",
+        "on_time_pct": 80.3122
+      }
+    ],
+    "query": "SELECT band, ROUND(100.0*AVG(on_time),4) AS on_time_pct FROM orders WHERE post_launch=1 GROUP BY band;"
+  },
+  {
+    "question": "6. Contribution margin per order (full calendar)",
+    "answer": [
+      {
+        "band": "Day",
+        "orders": 144383,
+        "cm_per_order": 97.17,
+        "store_cost": 0.0
+      },
+      {
+        "band": "Night",
+        "orders": 29343,
+        "cm_per_order": -21.52,
+        "store_cost": 2060800.0
+      }
+    ],
+    "query": "SELECT band, COUNT(*) AS orders, ROUND(SUM(cm)/COUNT(*),2) AS cm_per_order, ROUND(SUM(store_alloc),2) AS store_cost FROM orders WHERE post_launch=1 GROUP BY band;"
+  },
+  {
+    "question": "7. Most negative night city",
+    "answer": [
+      {
+        "city": "Hyderabad",
+        "night_cm_per_order": -52.14
+      }
+    ],
+    "query": "SELECT city, ROUND(AVG(cm),2) AS night_cm_per_order FROM orders WHERE post_launch=1 AND band='Night' GROUP BY city ORDER BY AVG(cm) LIMIT 1;"
+  },
+  {
+    "question": "8. Night repeat rate",
+    "answer": [
+      {
+        "night_buyers": 8968,
+        "repeat_buyers": 7687,
+        "repeat_pct": 85.7159
+      }
+    ],
+    "query": "WITH counts AS (SELECT customer_id,COUNT(*) AS n FROM orders WHERE post_launch=1 AND band='Night' GROUP BY customer_id)\nSELECT COUNT(*) AS night_buyers, SUM(n>=2) AS repeat_buyers, ROUND(100.0*AVG(n>=2),4) AS repeat_pct FROM counts;"
+  },
+  {
+    "question": "9. Refunded GMV as percentage of GMV",
+    "answer": [
+      {
+        "band": "Day",
+        "refund_pct": 1.8104
+      },
+      {
+        "band": "Night",
+        "refund_pct": 2.7188
+      }
+    ],
+    "query": "SELECT band, ROUND(100.0*SUM(refund)/SUM(gmv),4) AS refund_pct FROM orders WHERE post_launch=1 GROUP BY band;"
+  },
+  {
+    "question": "10. Duplicate rows removed",
+    "answer": [
+      {
+        "duplicate_rows": 3702
+      }
+    ],
+    "query": "SELECT duplicate_rows FROM metadata;"
+  },
+  {
+    "question": "11. Raw UTC rows",
+    "answer": [
+      {
+        "utc_rows": 102224
+      }
+    ],
+    "query": "SELECT utc_rows FROM metadata;"
+  },
+  {
+    "question": "12. Night orders per assigned user and lift",
+    "answer": [
+      {
+        "experiment_group": "control",
+        "assigned_users": 20902,
+        "night_orders": 13589,
+        "frequency": 0.6501291742416994,
+        "lift_vs_control_pct": 0.0
+      },
+      {
+        "experiment_group": "free_delivery",
+        "assigned_users": 21098,
+        "night_orders": 15754,
+        "frequency": 0.74670584889563,
+        "lift_vs_control_pct": 14.855
+      }
+    ],
+    "query": "WITH g AS (SELECT a.experiment_group, COUNT(DISTINCT a.customer_id) AS assigned_users, COUNT(o.order_id) AS night_orders, 1.0*COUNT(o.order_id)/COUNT(DISTINCT a.customer_id) AS frequency FROM assignment a LEFT JOIN orders o ON a.customer_id=o.customer_id AND o.post_launch=1 AND o.band='Night' GROUP BY a.experiment_group)\nSELECT *, ROUND(100.0*(frequency/(SELECT frequency FROM g WHERE experiment_group='control')-1),4) AS lift_vs_control_pct FROM g;"
+  }
+]

@@ -1,0 +1,1 @@
+PASS: raw counts, exact order uniqueness, timestamps, refund reconciliation, full store-night calendar, financial reconciliation, assignments, treatment compliance, all 12 SQL results.

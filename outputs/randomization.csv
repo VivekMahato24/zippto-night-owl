@@ -1,0 +1,4 @@
+check,statistic,p_value
+50:50 sample ratio (chi-square),0.9146666666666666,0.33887923920748797
+City x group (chi-square),2.4061572696258606,0.4924894781041237
+Prelaunch orders/user (Welch),-0.22024504216871033,0.8256813902954211

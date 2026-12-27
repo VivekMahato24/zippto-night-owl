@@ -1,0 +1,20 @@
+issue,before,affected,after,fix
+Raw UTC timestamps,340249,102224,0,Convert UTC to IST (+05:30); leave app timestamps unchanged. Row count unchanged.
+Raw city aliases,340249,102359,0,Map case and aliases to canonical cities. Row count unchanged.
+Exact duplicated rows,340249,1133,339116,Drop identical raw rows
+Normalized duplicate IDs,339116,2569,336547,One row per ID after checking normalized business fields agree
+Test orders,336547,900,335647,Exclude test rows before joining refunds
+Missing stores key,335647,0,335647,Validate dimension coverage
+stores city mismatch,335647,0,335647,Validate canonical order city against dimension
+Missing riders key,335647,0,335647,Validate dimension coverage
+riders city mismatch,335647,0,335647,Validate canonical order city against dimension
+Missing customers key,335647,0,335647,Validate dimension coverage
+customers city mismatch,335647,0,335647,Validate canonical order city against dimension
+Missing assignment key,335647,0,335647,Validate dimension coverage
+Blank promo code,335647,277075,335647,Retain as no promo
+Missing delivered duration,335647,18666,335647,Expected for cancelled/refunded; check delivered rows below
+Refunds without valid delivered parent,10005,0,10005,Exclude unmatched from delivered-order metrics
+Negative refund rows,335647,10005,325642,"Separate ledger; attach absolute amount to parent order, never count as an order"
+Cancelled rows,325642,8661,316981,Exclude non-delivered rows
+Final delivered rows,316981,0,316981,Unique non-test delivered order IDs; one row per order
+Empty enabled store-nights,896,0,896,Charge all enabled stores for all 56 launch nights

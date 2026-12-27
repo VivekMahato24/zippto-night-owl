@@ -1,0 +1,31 @@
+ raw_rows  duplicate_rows  utc_rows  store_nights  empty_store_nights
+   340249            3702    102224           896                   0
+     city  band  orders         gmv    refund  discount     fees      revenue     rider  packaging    store           cm  refund_adjusted_cm  cm_per_order  refund_adjusted_cm_per_order
+Bengaluru   Day   48679 27962302.45 511351.80 569550.80 730185.0 6756590.3630 1694742.0   340753.0      0.0 4721095.3630        4608597.9670     96.984231                     94.673226
+Bengaluru Night   10070  4806626.25 133805.16 108174.99 118275.0 1151934.2772  584060.0    70490.0 515200.0  -17815.7228         -47252.8580     -1.769188                     -4.692439
+ Gurugram   Day   25770 14882048.36 266830.85 306093.25 386550.0 3593260.1242  897068.0   180390.0      0.0 2515802.1242        2457099.3372     97.625228                     95.347277
+ Gurugram Night    5239  2469618.56  67463.41  57209.25  59625.0  590355.0482  303862.0    36673.0 515200.0 -265379.9518        -280221.9020    -50.654696                    -53.487670
+Hyderabad   Day   25581 14712791.02 258966.20 301868.26 383715.0 3554118.0072  890202.0   179067.0      0.0 2484849.0072        2427876.4432     97.136508                     94.909364
+Hyderabad Night    5061  2420228.80  58201.10  56052.32  60150.0  580268.8256  293538.0    35427.0 515200.0 -263896.1744        -276700.4164    -52.143089                    -54.673072
+   Mumbai   Day   44353 25506509.35 466633.90 515594.51 665295.0 6163296.2648 1544258.0   310471.0      0.0 4308567.2648        4205907.8068     97.142634                     94.828034
+   Mumbai Night    8973  4243680.65 119528.61  96642.38 101675.0 1014023.4194  520434.0    62811.0 515200.0  -84421.5806        -110717.8748     -9.408401                    -12.339003
+                                 issue  before  affected  after                                                                               fix
+                    Raw UTC timestamps  340249    102224      0 Convert UTC to IST (+05:30); leave app timestamps unchanged. Row count unchanged.
+                      Raw city aliases  340249    102359      0                    Map case and aliases to canonical cities. Row count unchanged.
+                 Exact duplicated rows  340249      1133 339116                                                           Drop identical raw rows
+              Normalized duplicate IDs  339116      2569 336547                    One row per ID after checking normalized business fields agree
+                           Test orders  336547       900 335647                                          Exclude test rows before joining refunds
+                    Missing stores key  335647         0 335647                                                       Validate dimension coverage
+                  stores city mismatch  335647         0 335647                                   Validate canonical order city against dimension
+                    Missing riders key  335647         0 335647                                                       Validate dimension coverage
+                  riders city mismatch  335647         0 335647                                   Validate canonical order city against dimension
+                 Missing customers key  335647         0 335647                                                       Validate dimension coverage
+               customers city mismatch  335647         0 335647                                   Validate canonical order city against dimension
+                Missing assignment key  335647         0 335647                                                       Validate dimension coverage
+                      Blank promo code  335647    277075 335647                                                                Retain as no promo
+            Missing delivered duration  335647     18666 335647                       Expected for cancelled/refunded; check delivered rows below
+Refunds without valid delivered parent   10005         0  10005                                    Exclude unmatched from delivered-order metrics
+                  Negative refund rows  335647     10005 325642  Separate ledger; attach absolute amount to parent order, never count as an order
+                        Cancelled rows  325642      8661 316981                                                        Exclude non-delivered rows
+                  Final delivered rows  316981         0 316981                            Unique non-test delivered order IDs; one row per order
+            Empty enabled store-nights     896         0    896                                Charge all enabled stores for all 56 launch nights

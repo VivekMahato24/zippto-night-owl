@@ -1,0 +1,2 @@
+metric,difference,ci_low,ci_high,p_value
+Change in weekly treatment frequency effect (weeks 7-8 minus 1-2),-0.02219494367401144,-0.027894384838572123,-0.016495502509450755,2.298983653882529e-14

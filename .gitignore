@@ -1,0 +1,5 @@
+data/raw/
+outputs/analysis.sqlite
+__pycache__/
+.venv/
+*.pyc
